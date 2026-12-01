@@ -1,7 +1,36 @@
-import { useState, type ReactNode, type SubmitEvent } from "react";
-import { CircleCheck, Globe, Monitor, RefreshCw, Search, Smartphone, Sparkles } from "lucide-react";
+import { useState, type CSSProperties, type ReactNode, type SubmitEvent } from "react";
+import { CircleCheck, FileBarChart, Globe, Monitor, RefreshCw, Search, Smartphone, Sparkles } from "lucide-react";
 import { describeUrlProblem, normalizeUrl } from "../lib/analyze";
+import { useMagnetic } from "../lib/useMagnetic";
 import ScanStage from "./scene/ScanStage";
+
+// The hero's headline, line by line; each word rises out of a blur in turn.
+const HEADLINE = [["Make", "every", "page"], ["feel", "instant."]];
+
+function RevealHeadline() {
+  let i = 0;
+  return (
+    <h1 className="reveal-headline" aria-label={HEADLINE.map((l) => l.join(" ")).join(" ")}>
+      {HEADLINE.map((line, l) => (
+        <span className="reveal-line" key={l} aria-hidden="true">
+          {line.map((word) => (
+            <span className="reveal-word" key={word} style={{ "--i": i++ } as CSSProperties}>
+              {word}
+            </span>
+          ))}
+        </span>
+      ))}
+    </h1>
+  );
+}
+
+function hostname(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
 import type { Strategy } from "../types/performance";
 
 interface Props {
@@ -45,6 +74,7 @@ export default function AnalyzeBanner({
   const [value, setValue] = useState(analyzedUrl ?? initialUrl);
   const [strategy, setStrategy] = useState<Strategy>(initialStrategy);
   const [error, setError] = useState<string | null>(null);
+  const magnet = useMagnetic<HTMLButtonElement>();
 
   const isReanalyze = analyzedUrl !== undefined && sameUrl(value, analyzedUrl);
 
@@ -63,19 +93,34 @@ export default function AnalyzeBanner({
     <section className={`analyze-banner${cinematic ? " cinematic" : ""}`}>
       {cinematic && <ScanStage variant="full" focus={0.22} zoom={1.12} steps={false} className="banner-stage" />}
       <div className="banner-copy">
-        <span className="banner-badge">
-          <Sparkles size={13} /> Website Performance
-        </span>
-        <h1>
-          Turn Insights into
-          <br />
-          Faster Websites
-        </h1>
-        <p>Get detailed performance metrics, actionable recommendations and track your progress over time.</p>
+        {analyzedUrl !== undefined ? (
+          // On a report, the banner is the report's cover: which website it is about.
+          <>
+            <span className="banner-badge">
+              <FileBarChart size={13} /> Performance report
+            </span>
+            <h1 className="report-title">{hostname(analyzedUrl)}</h1>
+            <p>
+              Measured with Lighthouse, the same test as PageSpeed Insights. Change the address below to test another
+              page.
+            </p>
+          </>
+        ) : (
+          <>
+            <span className="banner-badge">
+              <Sparkles size={13} /> Real Lighthouse tests · Core Web Vitals
+            </span>
+            <RevealHeadline />
+            <p>
+              Test any public website the way Google does, see exactly what slows it down, and get a clear list of what
+              to fix.
+            </p>
+          </>
+        )}
         {footer && <div className="banner-footer">{footer}</div>}
       </div>
 
-      <form className="banner-card" onSubmit={handleSubmit} noValidate>
+      <form className={`banner-card${cinematic ? " signal-ring" : ""}`} onSubmit={handleSubmit} noValidate>
         <div className={`banner-url ${error ? "invalid" : ""}`}>
           <Globe size={19} />
           <input
@@ -118,7 +163,7 @@ export default function AnalyzeBanner({
               ))}
             </div>
           )}
-          <button type="submit" className="banner-button">
+          <button type="submit" className="banner-button" ref={magnet}>
             {isReanalyze ? <RefreshCw size={15} /> : <Search size={15} />}
             {isReanalyze ? "Re-analyze" : "Analyze"}
           </button>

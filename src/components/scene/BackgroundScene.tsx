@@ -1,44 +1,69 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
-import { useTheme } from "../../lib/theme";
-import type { Engine } from "./engine";
 
 // The most a card tilts toward the pointer. Wide cards tilt less, or their far edge swings too much.
-const MAX_TILT_DEG = 3;
+const MAX_TILT_DEG = 2.5;
+
+// Glass surfaces that light up under the pointer (a spotlight inside, a glow along the border).
+const SPOT_SELECTOR = ".content .card, .latest-card, .bento-tile";
 
 /**
- * Report cards lean gently toward the mouse, like objects in 3D space. Mouse only (not touch), and
- * never for visitors who asked their system for less motion.
+ * Glass under the pointer: every glass surface gets the pointer's position (--mx, --my) for its
+ * spotlight and border glow, and report cards lean gently toward it, like objects in 3D space.
+ * The page background's own light follows the pointer too (--cx, --cy). Mouse only (not touch);
+ * the tilt is left out for visitors who asked for less motion.
  */
-function useCardTilt() {
+function usePointerLight() {
   useEffect(() => {
-    if (!window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+    if (!window.matchMedia("(hover: hover)").matches) return;
+    const tilt = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    const root = document.documentElement;
     let active: HTMLElement | null = null;
-    const release = (card: HTMLElement) => {
-      card.classList.remove("tilting");
-      card.classList.add("untilting");
-      card.style.transform = "";
+    let frame = 0;
+    let last: PointerEvent | null = null;
+
+    const release = (el: HTMLElement) => {
+      el.classList.remove("tilting");
+      if (el.matches(".content .card")) el.classList.add("untilting");
+      el.style.transform = "";
     };
+
+    const update = () => {
+      frame = 0;
+      const e = last;
+      if (!e) return;
+      root.style.setProperty("--cx", `${e.clientX}px`);
+      root.style.setProperty("--cy", `${e.clientY}px`);
+      const el = (e.target as Element | null)?.closest?.<HTMLElement>(SPOT_SELECTOR) ?? null;
+      if (active && active !== el) release(active);
+      active = el;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      if (tilt && el.matches(".content .card")) {
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        const max = MAX_TILT_DEG * Math.min(1, 500 / rect.width);
+        el.classList.remove("untilting");
+        el.classList.add("tilting");
+        el.style.transform = `perspective(1200px) rotateX(${(-y * max).toFixed(2)}deg) rotateY(${(x * max).toFixed(2)}deg) translateZ(0)`;
+      }
+    };
+
+    // At most one update per frame, however fast the pointer moves.
     const onMove = (e: PointerEvent) => {
-      const card = (e.target as Element | null)?.closest?.<HTMLElement>(".content .card") ?? null;
-      if (active && active !== card) release(active);
-      active = card;
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      const max = MAX_TILT_DEG * Math.min(1, 500 / rect.width);
-      card.classList.remove("untilting");
-      card.classList.add("tilting");
-      card.style.transform = `perspective(1200px) rotateX(${(-y * max).toFixed(2)}deg) rotateY(${(x * max).toFixed(2)}deg) translateZ(0)`;
+      last = e;
+      if (!frame) frame = requestAnimationFrame(update);
     };
     const onLeave = () => {
       if (active) release(active);
       active = null;
     };
-    document.addEventListener("pointermove", onMove);
+    document.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     return () => {
+      cancelAnimationFrame(frame);
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
     };
@@ -46,56 +71,26 @@ function useCardTilt() {
 }
 
 /**
- * The calm 3D "blueprint" background behind the dashboard pages (login and sign-up have their own
- * full-screen scan film instead). Three.js loads only after the page itself has appeared, so it
- * never slows the first view; if the browser can't do WebGL, the plain background stays.
+ * The living background behind the dashboard pages: slow-drifting aurora light in the theme's
+ * colours (what the glass cards blur), a fine dot grid, film grain, and a soft light that follows
+ * the pointer. Pure CSS, so it costs almost nothing. Login and sign-up show the 3D film instead.
  */
 export default function BackgroundScene({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const enabled = pathname !== "/login" && pathname !== "/signup";
-  const { theme } = useTheme();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    if (!enabled) return;
-    let engine: Engine | null = null;
-    let cancelled = false;
-    const begin = async () => {
-      const { createEngine } = await import("./engine");
-      if (cancelled || !canvasRef.current) return;
-      try {
-        engine = createEngine(canvasRef.current, {
-          small: window.matchMedia("(max-width: 700px)").matches,
-          reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-          theme,
-        });
-      } catch {
-        return; // no WebGL: keep the plain background
-      }
-      setVisible(true);
-    };
-    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
-    idle(() => void begin());
-
-    const onPointer = (e: PointerEvent) =>
-      engine?.setPointer((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
-    window.addEventListener("pointermove", onPointer);
-    return () => {
-      cancelled = true;
-      window.removeEventListener("pointermove", onPointer);
-      engine?.dispose();
-      setVisible(false);
-    };
-  }, [enabled, theme]);
-
-  useCardTilt();
+  usePointerLight();
 
   return (
     <>
       {enabled && (
-        <div className="scene-bg" aria-hidden="true">
-          <canvas ref={canvasRef} className={visible ? "visible" : ""} />
+        <div className="aurora" aria-hidden="true">
+          <i className="aurora-blob b1" />
+          <i className="aurora-blob b2" />
+          <i className="aurora-blob b3" />
+          <i className="aurora-blob b4" />
+          <div className="aurora-grid" />
+          <div className="aurora-spot" />
+          <div className="aurora-grain" />
         </div>
       )}
       {children}

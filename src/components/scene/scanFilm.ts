@@ -57,11 +57,11 @@ const TYPE = { html: "#3b82f6", css: "#8b5cf6", js: "#f59e0b", font: "#14b8a6", 
 
 /** The colours of the 2D parts drawn on canvases (panels, plates, address bar), per theme. */
 const UI_DARK = {
-  panelTop: "rgba(20,22,40,0.97)",
+  panelTop: "rgba(16,22,36,0.97)",
   panelBottom: "rgba(10,11,22,0.97)",
-  panelStroke: "rgba(148,160,255,0.3)",
+  panelStroke: "rgba(147,197,253,0.28)",
   title: "#ffffff",
-  accent: "#a5b4fc",
+  accent: "#93c5fd",
   head: "rgba(199,210,254,0.55)",
   rule: "rgba(255,255,255,0.1)",
   stripe: "rgba(255,255,255,0.03)",
@@ -75,9 +75,9 @@ const UI_DARK = {
   urlPill: "#21243f",
   urlText: "#e6e9ff",
   caret: "#67e8f9",
-  cardTop: "rgba(32,34,70,0.97)",
+  cardTop: "rgba(22,32,52,0.97)",
   cardBottom: "rgba(12,13,30,0.97)",
-  cardStroke: "rgba(165,180,252,0.35)",
+  cardStroke: "rgba(147,197,253,0.32)",
   cardSub: "#c7d2fe",
   chip: "rgba(255,255,255,0.08)",
   chipText: "#e0e7ff",
@@ -88,7 +88,7 @@ const UI_LIGHT: typeof UI_DARK = {
   panelBottom: "#f7f8fc",
   panelStroke: "#dde0eb",
   title: "#0b1020",
-  accent: "#4f46e5",
+  accent: "#2563eb",
   head: "#8a91a8",
   rule: "#e6e8f0",
   stripe: "rgba(15,23,42,0.025)",
@@ -101,13 +101,13 @@ const UI_LIGHT: typeof UI_DARK = {
   chromeBg: "#e7e9f0",
   urlPill: "#ffffff",
   urlText: "#1b2033",
-  caret: "#4f46e5",
+  caret: "#2563eb",
   cardTop: "#ffffff",
   cardBottom: "#f6f7fb",
   cardStroke: "#dde0eb",
   cardSub: "#4a5270",
-  chip: "#eef0ff",
-  chipText: "#4338ca",
+  chip: "#e8f1ff",
+  chipText: "#1d4ed8",
   lineFill: "#e3e6ef",
 };
 // Set when a stage is created; the canvas painters read it.
@@ -148,12 +148,12 @@ const SCENE_DARK: SceneLook = {
   key: 1.5,
   rims: true,
   grid: ["#262b4a", "#151a30", 0.45],
-  pool: ["rgba(99,102,241,0.32)", "rgba(79,70,229,0.1)"],
+  pool: ["rgba(59,130,246,0.3)", "rgba(37,99,235,0.1)"],
   shadow: 0.6,
   dust: ["#c7d2fe", 0.45],
   frame: ["#11131f", 0.85, 0.26],
   tower: ["#121526", 0.85, 0.28],
-  edge: ["#8b93ff", 0.45],
+  edge: ["#7cb4ff", 0.45],
   page: 0.9,
   pageBg: [0.78, 0.8, 0.86],
   scan: "#67e8f9",
@@ -162,7 +162,7 @@ const SCENE_DARK: SceneLook = {
   grain: 0.014,
   vignette: 0.45,
   gauge: "#0a0c1c",
-  orb: ["#1e1b4b", "#6366f1"],
+  orb: ["#0f1b33", "#3b82f6"],
 };
 const SCENE_LIGHT: SceneLook = {
   bg: "#eceef4",
@@ -185,7 +185,7 @@ const SCENE_LIGHT: SceneLook = {
   grain: 0.008,
   vignette: 0.18,
   gauge: "#ffffff",
-  orb: ["#ffffff", "#6366f1"],
+  orb: ["#ffffff", "#3b82f6"],
 };
 
 /** Soft film grain and a gentle vignette: the finish of a camera, rather than a flat render. */
@@ -811,9 +811,9 @@ export function createScanStage(canvas: HTMLCanvasElement, options: StageOptions
     // Two soft coloured rims, like gels on studio lights, kept low so nothing looks neon.
     const cyanLight = new THREE.PointLight("#22d3ee", 14, 22);
     cyanLight.position.set(-7, 2, 3);
-    const violetLight = new THREE.PointLight("#8b5cf6", 10, 22);
-    violetLight.position.set(7, 3, 2);
-    scene.add(cyanLight, violetLight);
+    const blueLight = new THREE.PointLight("#3b82f6", 12, 22);
+    blueLight.position.set(7, 3, 2);
+    scene.add(cyanLight, blueLight);
   }
 
   const FLOOR_Y = -2.45;
