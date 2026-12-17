@@ -6,6 +6,7 @@ import {
   Routes,
   useLocation,
 } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import { LoaderCircle } from "lucide-react";
 import AuthProvider from "./components/AuthProvider";
 import ThemeProvider from "./components/ThemeProvider";
@@ -19,6 +20,9 @@ import Reports from "./pages/Reports";
 import Results from "./pages/Results";
 import Signup from "./pages/Signup";
 
+// The public front page is only for signed-out visitors, so it loads separately.
+const Landing = lazy(() => import("./pages/Landing"));
+
 function FullPageSpinner() {
   return (
     <div className="state-screen full-page">
@@ -27,12 +31,23 @@ function FullPageSpinner() {
   );
 }
 
-/** The signed-in app shell; anyone without a session is sent to /login and brought back after. */
+/**
+ * The signed-in app shell. Signed-out visitors see the front page at "/"; anywhere else they're
+ * sent to /login and brought back after.
+ */
 function RequireAuth() {
   const { user } = useAuth();
   const location = useLocation();
   if (user === undefined) return <FullPageSpinner />;
   if (!user) {
+    // Signed-out visitors at "/" see the front page; everywhere else, the login.
+    if (location.pathname === "/") {
+      return (
+        <Suspense fallback={<FullPageSpinner />}>
+          <Landing />
+        </Suspense>
+      );
+    }
     return (
       <Navigate
         to="/login"

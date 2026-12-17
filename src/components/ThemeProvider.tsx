@@ -35,7 +35,10 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
         swap();
         return;
       }
+      // While the theme spreads in its circle, the page itself must not run its own transition.
+      document.documentElement.classList.add("theme-switching");
       const transition = document.startViewTransition(() => flushSync(swap));
+      void transition.finished.finally(() => document.documentElement.classList.remove("theme-switching"));
       const radius = Math.hypot(Math.max(from.x, window.innerWidth - from.x), Math.max(from.y, window.innerHeight - from.y));
       void transition.ready.then(() => {
         document.documentElement.animate(

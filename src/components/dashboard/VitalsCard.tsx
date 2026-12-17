@@ -228,7 +228,7 @@ export default function VitalsCard({
         {view.tiles.map(({ key, value, rating, extra }) => {
           const { icon: Icon, color } = ICONS[key];
           return (
-            <div className="vital-tile" key={key} title={METRIC_INFO[key].description}>
+            <div className={`vital-tile ${rating ?? ""}`} key={key} title={METRIC_INFO[key].description}>
               <div className="vital-tile-head">
                 <span className="vital-tile-icon" style={{ color, background: `${color}1f` }}>
                   <Icon size={17} />

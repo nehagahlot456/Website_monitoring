@@ -100,3 +100,35 @@ export function renderLoop(draw: (dt: number, time: number) => void, reduced: bo
     },
   };
 }
+
+/**
+ * A metric's label for a glass tile (640×240 canvas): the short name large, the full name under it.
+ * Repainted once web fonts have loaded.
+ */
+export function chipTexture(name: string, full: string, colors: { fill: string; text: string; sub: string }): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 640;
+  canvas.height = 240;
+  const ctx = canvas.getContext("2d")!;
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  const paint = () => {
+    ctx.clearRect(0, 0, 640, 240);
+    ctx.fillStyle = colors.fill;
+    ctx.beginPath();
+    ctx.roundRect(4, 4, 632, 232, 54);
+    ctx.fill();
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = colors.text;
+    ctx.font = '700 104px "Space Grotesk", Inter, sans-serif';
+    ctx.fillText(name, 48, 100);
+    ctx.fillStyle = colors.sub;
+    ctx.font = "600 38px Inter, sans-serif";
+    ctx.fillText(full, 52, 180);
+    texture.needsUpdate = true;
+  };
+  paint();
+  document.fonts?.ready.then(paint);
+  return texture;
+}

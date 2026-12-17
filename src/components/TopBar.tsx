@@ -20,6 +20,21 @@ export default function TopBar() {
   const [error, setError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+
+  // "/" or Ctrl+K (⌘K on a Mac) jumps to the search box from anywhere, unless you're typing.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && e.target.closest("input, textarea, select, [contenteditable]");
+      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const [roleError, setRoleError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -56,6 +71,7 @@ export default function TopBar() {
       <form className={`topbar-search ${error ? "invalid" : ""}`} onSubmit={handleSubmit} noValidate>
         <Search size={17} />
         <input
+          ref={searchRef}
           type="url"
           inputMode="url"
           placeholder="Enter a website URL to analyze…"
@@ -68,7 +84,7 @@ export default function TopBar() {
             setError(null);
           }}
         />
-        {value && <kbd>Enter</kbd>}
+        {value ? <kbd>Enter</kbd> : <kbd className="kbd-hint">{isMac ? "⌘K" : "Ctrl K"}</kbd>}
         {error && (
           <p className="topbar-error" id="topbar-search-error" role="alert">
             {error}

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { Gauge, ShieldCheck } from "lucide-react";
-import ScanStage from "./scene/ScanStage";
+import { ShieldCheck } from "lucide-react";
+import { BrandMark } from "./Sidebar";
+import AuthHero from "./scene/AuthHero";
 import ThemeToggle from "./ThemeToggle";
 
 interface Props {
@@ -14,24 +15,24 @@ interface Props {
 }
 
 /**
- * The login and sign-up pages: a full-screen 3D film of a website being analyzed, with the form on
- * a glass panel to its left.
+ * The login and sign-up pages: PerfScope's score gauge in glass fills the screen, with the form on a
+ * glass panel to its left.
  */
 export default function AuthLayout({ eyebrow, title, subtitle, children, switcher }: Props) {
   return (
     <div className="auth-page">
-      <ScanStage variant="full" focus={0.17} className="auth-stage" />
+      <AuthHero />
       <ThemeToggle className="auth-theme-toggle" />
 
       <div className="auth-shell">
         <p className="auth-story">
-          <i /> Live: how PerfScope analyzes a website
+          <i /> Powered by Lighthouse &amp; PageSpeed Insights
         </p>
         <main className="auth-card">
           <div className="auth-card-top">
             <div className="brand">
               <div className="brand-mark">
-                <Gauge size={18} />
+                <BrandMark size={20} />
               </div>
               <div>
                 <div className="brand-name">PerfScope</div>

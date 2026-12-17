@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Download, LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react";
 import AnalyzeBanner from "../components/AnalyzeBanner";
+import BackendCard from "../components/dashboard/BackendCard";
 import ScanStage from "../components/scene/ScanStage";
 import DeviceCard from "../components/dashboard/DeviceCard";
 import FindingsCard from "../components/dashboard/FindingsCard";
@@ -158,6 +159,7 @@ export default function Results() {
             <h2>
               Analyzing <span>{hostOf(url!)}</span>
             </h2>
+            <Elapsed />
           </div>
           <div className="scan-loading-info">
             <p>
@@ -313,6 +315,13 @@ export default function Results() {
       <div className="grid row-network">
         <NetworkCard result={result} />
       </div>
+
+      {/* Sample data has no recorded requests, so there's nothing real to show here. */}
+      {!result.isDemo && (
+        <div className="grid row-network">
+          <BackendCard result={result} />
+        </div>
+      )}
     </div>
   );
 }
@@ -341,4 +350,21 @@ function downloadReport(result: PerformanceResult) {
   link.click();
   // Freed a moment later, once the browser has started the download.
   window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+/** A stopwatch for the running test: real elapsed time, nothing estimated. */
+function Elapsed() {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    const timer = window.setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const m = Math.floor(seconds / 60);
+  const s = String(seconds % 60).padStart(2, "0");
+  return (
+    <p className="elapsed" aria-live="off">
+      <span className="elapsed-dot" /> Running for {m}:{s}
+    </p>
+  );
 }

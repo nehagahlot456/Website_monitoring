@@ -9,6 +9,7 @@ import {
   LineChart,
   Network,
   Plus,
+  Server,
   Smartphone,
   Wrench,
 } from "lucide-react";
@@ -22,6 +23,7 @@ const SECTIONS = [
   { id: "load-performance", label: "Page Load", icon: LineChart },
   { id: "findings", label: "What to Fix", icon: Wrench },
   { id: "network", label: "Network", icon: Network },
+  { id: "backend", label: "API & Backend", icon: Server },
   { id: "mobile", label: "Mobile", icon: Smartphone },
   { id: "resources", label: "Resources", icon: Layers },
 ];
@@ -84,10 +86,10 @@ export default function Sidebar() {
 
       <nav className="navigation" aria-label="Main">
         <span className="nav-heading">Workspace</span>
-        <NavLink to="/" end className="nav-item">
+        <NavLink to="/" end viewTransition className="nav-item">
           <Plus size={17} /> New Analysis
         </NavLink>
-        <NavLink to="/reports" end className="nav-item">
+        <NavLink to="/reports" end viewTransition className="nav-item">
           <FileText size={17} /> Reports
           {entries.length > 0 && <span className="nav-count">{entries.length}</span>}
         </NavLink>
@@ -95,7 +97,7 @@ export default function Sidebar() {
         <span className="nav-heading">{inReport ? "This report" : "Latest report"}</span>
         {reportId !== undefined ? (
           <>
-            <Link to={reportPath(reportId)} className={`nav-item ${inReport && !hash ? "active" : ""}`}>
+            <Link to={reportPath(reportId)} viewTransition className={`nav-item ${inReport && !hash ? "active" : ""}`}>
               <LayoutDashboard size={17} /> Overview
             </Link>
             {SECTIONS.map(({ id, label, icon: Icon }) => (
@@ -116,7 +118,7 @@ export default function Sidebar() {
       </nav>
 
       {latest ? (
-        <Link to={reportPath(latest.id)} className="latest-card">
+        <Link to={reportPath(latest.id)} viewTransition className="latest-card">
           <ScoreRing score={latest.score} />
           <span>
             <small>Last scan · {latest.strategy}</small>

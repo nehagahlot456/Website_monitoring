@@ -36,7 +36,7 @@ export default function ScoreCard({ score, history }: Props) {
         <h3>Performance Score</h3>
       </div>
 
-      <div className="speed-gauge">
+      <div className={`speed-gauge ${rating}`}>
         <SpeedGauge score={shown} />
         <div className="speed-gauge-value">
           <strong aria-label={String(score)}>{shown}</strong>
